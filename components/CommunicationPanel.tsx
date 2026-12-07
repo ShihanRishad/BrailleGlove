@@ -240,6 +240,8 @@ export default function CommunicationPanel({
         </TouchableOpacity>
       </View>
 
+      <View style={[styles.panelHeaderDivider, isDark && darkStyles.panelHeaderDivider]} />
+
       <View style={[styles.modeToggleContainer, isDark && darkStyles.modeToggleContainer]}>
           <TouchableOpacity
             style={[styles.modeToggleButton, mode === 'text' && styles.modeToggleButtonActive, isDark && mode === 'text' && darkStyles.modeToggleButtonActive]}
