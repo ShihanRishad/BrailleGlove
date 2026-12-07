@@ -63,15 +63,29 @@ export default function HomeScreen() {
           >
             BrailleGlove
           </Animated.Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <TouchableOpacity onPress={() => router.push('/indicators')} style={{ marginRight: 16 }}>
+          <View style={styles.headerActions}>
+            <TouchableOpacity
+              onPress={() => router.push('/indicators')}
+              style={[styles.headerActionButton, isDark && darkStyles.headerActionButton]}
+              activeOpacity={0.7}
+              hitSlop={4}
+              accessibilityRole="button"
+              accessibilityLabel="Open Braille indicators"
+            >
               <Ionicons
                 name="grid"
                 size={22}
                 color={isDark ? '#FFFFFF' : '#1A1A1A'}
               />
             </TouchableOpacity>
-            <TouchableOpacity onPress={toggleTheme}>
+            <TouchableOpacity
+              onPress={toggleTheme}
+              style={[styles.headerActionButton, isDark && darkStyles.headerActionButton]}
+              activeOpacity={0.7}
+              hitSlop={4}
+              accessibilityRole="button"
+              accessibilityLabel={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+            >
               <Ionicons
                 name={isDark ? 'sunny' : 'moon'}
                 size={26}
