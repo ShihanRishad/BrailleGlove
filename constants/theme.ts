@@ -176,17 +176,32 @@ export const styles = StyleSheet.create({
     lineHeight: 18,
   },
   modeToggleContainer: {
+    position: 'relative',
     flexDirection: 'row',
     backgroundColor: '#F1F3F5',
     borderRadius: 120,
     padding: 4,
     marginBottom: 20,
   },
+  modeTogglePill: {
+    position: 'absolute',
+    top: 4,
+    bottom: 4,
+    left: 4,
+    borderRadius: 100,
+    backgroundColor: '#FFFFFF',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
+  },
   modeToggleButton: {
     flex: 1,
     paddingVertical: 10,
     alignItems: 'center',
     borderRadius: 100,
+    zIndex: 1,
   },
   modeToggleButtonActive: {
     backgroundColor: '#FFFFFF',
@@ -195,6 +210,12 @@ export const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 2,
+  },
+  tabViewport: {
+    flex: 1,
+  },
+  tabPane: {
+    ...StyleSheet.absoluteFillObject,
   },
   modeToggleText: {
     fontSize: 14,

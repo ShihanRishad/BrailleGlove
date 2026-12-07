@@ -1,7 +1,23 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, GestureResponderEvent, PanResponder, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
+import {
+  ActivityIndicator,
+  Alert,
+  GestureResponderEvent,
+  Keyboard,
+  PanResponder,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import Animated, {
+  Easing,
+  FadeIn,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { darkStyles, styles } from '../constants/theme';
 
@@ -35,6 +51,82 @@ const maxGridLetters = 20;
 const maxTrailPoints = 10;
 const minTrailPointDistance = 8;
 
+const TABS: { key: Mode; label: string }[] = [
+  { key: 'text', label: 'Text' },
+  { key: 'grid', label: 'Grid' },
+  { key: 'lookout', label: 'Lookout' },
+];
+const TAB_BAR_PADDING = 4;
+const TAB_ANIMATION_DURATION = 320;
+const TAB_ENTER_OPACITY_DURATION = 300;
+const TAB_EXIT_OPACITY_DURATION = 220;
+const TAB_EXIT_SLIDE_DURATION = 280;
+const TAB_SLIDE_DISTANCE = 14;
+const TAB_EASING = Easing.bezier(0.22, 1, 0.36, 1);
+
+/** Wraps each tab view so switching modes cross-fades with a subtle directional glide. */
+function TabPane({
+  isActive,
+  direction,
+  children,
+}: {
+  isActive: boolean;
+  direction: number;
+  children: React.ReactNode;
+}) {
+  const opacity = useSharedValue(isActive ? 1 : 0);
+  const translateX = useSharedValue(0);
+  const wasActive = useRef(isActive);
+
+  useEffect(() => {
+    if (wasActive.current === isActive) {
+      return;
+    }
+    wasActive.current = isActive;
+
+    if (isActive) {
+      translateX.value = direction * TAB_SLIDE_DISTANCE;
+      opacity.value = withTiming(1, {
+        duration: TAB_ENTER_OPACITY_DURATION,
+        easing: TAB_EASING,
+      });
+      translateX.value = withTiming(0, {
+        duration: TAB_ANIMATION_DURATION,
+        easing: TAB_EASING,
+      });
+    } else {
+      opacity.value = withTiming(0, {
+        duration: TAB_EXIT_OPACITY_DURATION,
+        easing: Easing.out(Easing.quad),
+      });
+      translateX.value = withTiming(-direction * TAB_SLIDE_DISTANCE, {
+        duration: TAB_EXIT_SLIDE_DURATION,
+        easing: TAB_EASING,
+      });
+    }
+  }, [direction, isActive, opacity, translateX]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    opacity: opacity.value,
+    transform: [{ translateX: translateX.value }],
+  }));
+
+  return (
+    <Animated.View
+      pointerEvents={isActive ? 'auto' : 'none'}
+      importantForAccessibility={isActive ? 'yes' : 'no-hide-descendants'}
+      accessibilityElementsHidden={!isActive}
+      style={[
+        styles.tabPane,
+        { zIndex: isActive ? 1 : 0 },
+        animatedStyle,
+      ]}
+    >
+      {children}
+    </Animated.View>
+  );
+}
+
 export default function CommunicationPanel({
   inputText,
   setInputText,
@@ -44,7 +136,12 @@ export default function CommunicationPanel({
   disconnectDevice,
   sendDirectText,
 }: CommunicationPanelProps) {
-  const [mode, setMode] = useState<Mode>('text');
+  const [tabState, setTabState] = useState<{ mode: Mode; direction: number }>({
+    mode: 'text',
+    direction: 1,
+  });
+  const mode = tabState.mode;
+  const [tabBarWidth, setTabBarWidth] = useState(0);
   const [gridLayout, setGridLayout] = useState({ width: 0, height: 0 });
   const [trailPoints, setTrailPoints] = useState<TrailPoint[]>([]);
   const [selectedLetters, setSelectedLetters] = useState<string[]>([]);
@@ -55,10 +152,55 @@ export default function CommunicationPanel({
   const swipedLetters = useRef<string[]>([]);
   const isSwipeTooLong = useRef(false);
   const isSendingRef = useRef(isSending);
+  const activeTabIndex = TABS.findIndex((tab) => tab.key === mode);
+  const tabWidth =
+    tabBarWidth > TAB_BAR_PADDING * 2
+      ? (tabBarWidth - TAB_BAR_PADDING * 2) / TABS.length
+      : 0;
+  const pillTranslateX = useSharedValue(0);
+  const previousTabIndex = useRef(activeTabIndex);
 
   useEffect(() => {
     isSendingRef.current = isSending;
   }, [isSending]);
+
+  useEffect(() => {
+    if (tabWidth <= 0) {
+      return;
+    }
+
+    const targetX = activeTabIndex * tabWidth;
+    if (previousTabIndex.current === activeTabIndex) {
+      // Snap on initial measurement or container resize without sliding.
+      pillTranslateX.value = targetX;
+      return;
+    }
+
+    previousTabIndex.current = activeTabIndex;
+    pillTranslateX.value = withTiming(targetX, {
+      duration: TAB_ANIMATION_DURATION,
+      easing: TAB_EASING,
+    });
+  }, [activeTabIndex, pillTranslateX, tabWidth]);
+
+  const pillAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: pillTranslateX.value }],
+  }));
+
+  const handleSelectMode = (nextMode: Mode) => {
+    if (nextMode === mode) {
+      return;
+    }
+
+    Keyboard.dismiss();
+
+    const currentIndex = TABS.findIndex((tab) => tab.key === mode);
+    const nextIndex = TABS.findIndex((tab) => tab.key === nextMode);
+    setTabState({
+      mode: nextMode,
+      direction: nextIndex >= currentIndex ? 1 : -1,
+    });
+  };
 
   useEffect(() => {
     if (mode !== 'grid') {
@@ -242,28 +384,53 @@ export default function CommunicationPanel({
 
       <View style={[styles.panelHeaderDivider, isDark && darkStyles.panelHeaderDivider]} />
 
-      <View style={[styles.modeToggleContainer, isDark && darkStyles.modeToggleContainer]}>
-          <TouchableOpacity
-            style={[styles.modeToggleButton, mode === 'text' && styles.modeToggleButtonActive, isDark && mode === 'text' && darkStyles.modeToggleButtonActive]}
-            onPress={() => setMode('text')}
-          >
-            <Text style={[styles.modeToggleText, isDark && darkStyles.modeToggleText, mode === 'text' && styles.modeToggleTextActive, isDark && mode === 'text' && darkStyles.modeToggleTextActive]}>Text</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.modeToggleButton, mode === 'grid' && styles.modeToggleButtonActive, isDark && mode === 'grid' && darkStyles.modeToggleButtonActive]}
-            onPress={() => setMode('grid')}
-          >
-            <Text style={[styles.modeToggleText, isDark && darkStyles.modeToggleText, mode === 'grid' && styles.modeToggleTextActive, isDark && mode === 'grid' && darkStyles.modeToggleTextActive]}>Grid</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.modeToggleButton, mode === 'lookout' && styles.modeToggleButtonActive, isDark && mode === 'lookout' && darkStyles.modeToggleButtonActive]}
-            onPress={() => setMode('lookout')}
-          >
-            <Text style={[styles.modeToggleText, isDark && darkStyles.modeToggleText, mode === 'lookout' && styles.modeToggleTextActive, isDark && mode === 'lookout' && darkStyles.modeToggleTextActive]}>Lookout</Text>
-          </TouchableOpacity>
-        </View>
+      <View
+        style={[styles.modeToggleContainer, isDark && darkStyles.modeToggleContainer]}
+        onLayout={(event) => setTabBarWidth(event.nativeEvent.layout.width)}
+      >
+        {tabWidth > 0 ? (
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              styles.modeTogglePill,
+              isDark && darkStyles.modeToggleButtonActive,
+              { width: tabWidth },
+              pillAnimatedStyle,
+            ]}
+          />
+        ) : null}
+        {TABS.map((tab) => {
+          const isSelected = mode === tab.key;
+          return (
+            <TouchableOpacity
+              key={tab.key}
+              style={[
+                styles.modeToggleButton,
+                tabWidth === 0 && isSelected && styles.modeToggleButtonActive,
+                tabWidth === 0 && isDark && isSelected && darkStyles.modeToggleButtonActive,
+              ]}
+              onPress={() => handleSelectMode(tab.key)}
+              activeOpacity={0.75}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: isSelected }}
+            >
+              <Text
+                style={[
+                  styles.modeToggleText,
+                  isDark && darkStyles.modeToggleText,
+                  isSelected && styles.modeToggleTextActive,
+                  isDark && isSelected && darkStyles.modeToggleTextActive,
+                ]}
+              >
+                {tab.label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
 
-        {mode === 'text' ? (
+      <View style={styles.tabViewport}>
+        <TabPane isActive={mode === 'text'} direction={tabState.direction}>
           <View style={{ flex: 1 }}>
             <TextInput
               style={[styles.input, isDark && darkStyles.input]}
@@ -272,7 +439,7 @@ export default function CommunicationPanel({
               onChangeText={setInputText}
               maxLength={20}
               placeholderTextColor={isDark ? '#888888' : '#BDBDBD'}
-              editable={!isSending}
+              editable={!isSending && mode === 'text'}
             />
 
             <TouchableOpacity
@@ -301,7 +468,9 @@ export default function CommunicationPanel({
               The glove will vibrate each letter in Braille pattern.
             </Text>
           </View>
-        ) : mode === 'grid' ? (
+        </TabPane>
+
+        <TabPane isActive={mode === 'grid'} direction={tabState.direction}>
           <View style={{ flex: 1, paddingTop: 8 }}>
             <View
               style={[styles.gridTable, isDark && darkStyles.gridTable, isSending && { opacity: 0.5 }]}
@@ -379,7 +548,9 @@ export default function CommunicationPanel({
               Tap or swipe across letters to instantly send Braille patterns.
             </Text>
           </View>
-        ) : (
+        </TabPane>
+
+        <TabPane isActive={mode === 'lookout'} direction={tabState.direction}>
           <View style={{ flex: 1, paddingTop: 8 }}>
             <View style={styles.lookoutSearchRow}>
               <TextInput
@@ -388,7 +559,7 @@ export default function CommunicationPanel({
                 value={lookoutQuery}
                 onChangeText={setLookoutQuery}
                 placeholderTextColor={isDark ? '#888888' : '#BDBDBD'}
-                editable={!isSearchingLookout}
+                editable={!isSearchingLookout && mode === 'lookout'}
                 returnKeyType="search"
                 onSubmitEditing={searchLookout}
               />
@@ -447,7 +618,8 @@ export default function CommunicationPanel({
               Type a short question and send the answer to the glove.
             </Text>
           </View>
-        )}
+        </TabPane>
+      </View>
     </Animated.View>
   );
 }
