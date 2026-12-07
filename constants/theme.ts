@@ -125,7 +125,12 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: 16,
+  },
+  panelHeaderDivider: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: '#E9ECEF',
+    marginBottom: 24,
   },
   panelTitle: {
     fontSize: 18,
@@ -345,6 +350,9 @@ export const darkStyles = StyleSheet.create({
   },
   panelTitle: {
     color: '#FFFFFF',
+  },
+  panelHeaderDivider: {
+    backgroundColor: '#3A3A3C',
   },
   input: {
     backgroundColor: '#2C2C2E',
