@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React from 'react';
-import { FlatList, SafeAreaView, StyleSheet, Text, TouchableOpacity, View, useColorScheme } from 'react-native';
+import { FlatList, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useAppTheme } from '../contexts/ThemeContext';
 
 const BRAILLE_ALPHABET = [
   { letter: 'A', dots: [0] },
@@ -57,8 +58,7 @@ const BrailleChar = ({ letter, dots, isDark }: { letter: string; dots: number[],
 
 export default function IndicatorsScreen() {
   const router = useRouter();
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const { isDark } = useAppTheme();
 
   return (
     <SafeAreaView style={[styles.container, isDark && styles.containerDark]}>

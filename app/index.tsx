@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -8,29 +8,17 @@ import {
   Text,
   TouchableOpacity,
   View,
-  useColorScheme,
 } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 
 import CommunicationPanel from '../components/CommunicationPanel';
 import DeviceListView from '../components/DeviceListView';
 import { darkStyles, styles } from '../constants/theme';
+import { useAppTheme } from '../contexts/ThemeContext';
 import { useBLE } from '../hooks/useBLE';
 
 export default function HomeScreen() {
-  const systemColorScheme = useColorScheme();
-  const [theme, setTheme] = useState<'light' | 'dark'>(
-    systemColorScheme === 'dark' ? 'dark' : 'light'
-  );
-
-  useEffect(() => {
-    if (systemColorScheme) {
-      setTheme(systemColorScheme === 'dark' ? 'dark' : 'light');
-    }
-  }, [systemColorScheme]);
-
-  const isDark = theme === 'dark';
-  const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  const { isDark, toggleTheme } = useAppTheme();
   const router = useRouter();
 
   const {

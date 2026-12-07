@@ -1,9 +1,18 @@
 import { Stack } from 'expo-router';
 import { useEffect } from 'react';
-import { NativeModules, Platform, useColorScheme } from 'react-native';
+import { NativeModules, Platform } from 'react-native';
+import { ThemeProvider, useAppTheme } from '../contexts/ThemeContext';
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
+  return (
+    <ThemeProvider>
+      <AppNavigator />
+    </ThemeProvider>
+  );
+}
+
+function AppNavigator() {
+  const { isDark } = useAppTheme();
 
   useEffect(() => {
     if (Platform.OS === 'android') {
@@ -12,24 +21,24 @@ export default function RootLayout() {
         try {
           const NavigationBar = require('expo-navigation-bar');
           NavigationBar.setBackgroundColorAsync(
-            colorScheme === 'dark' ? '#121212' : '#FFFFFF'
+            isDark ? '#121212' : '#FFFFFF'
           );
           NavigationBar.setButtonStyleAsync(
-            colorScheme === 'dark' ? 'light' : 'dark'
+            isDark ? 'light' : 'dark'
           );
         } catch (e) {
           console.warn('NavigationBar error:', e);
         }
       }
     }
-  }, [colorScheme]);
+  }, [isDark]);
 
   return (
     <Stack
       screenOptions={{
         headerShown: false,
         contentStyle: {
-          backgroundColor: colorScheme === 'dark' ? '#121212' : '#FFFFFF',
+          backgroundColor: isDark ? '#121212' : '#FFFFFF',
         },
       }}
     >
