@@ -16,8 +16,8 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
   },
   title: {
-    fontSize: 34,
-    fontWeight: '800',
+    fontSize: 26,
+    fontWeight: '400',
     color: '#1A1A1A',
     letterSpacing: -0.5,
   },
