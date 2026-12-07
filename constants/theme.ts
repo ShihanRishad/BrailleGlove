@@ -15,9 +15,24 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  headerActionButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    backgroundColor: '#F8F9FA',
+    borderWidth: 1,
+    borderColor: '#F1F3F5',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   title: {
-    fontSize: 34,
-    fontWeight: '800',
+    fontSize: 26,
+    fontWeight: '400',
     color: '#1A1A1A',
     letterSpacing: -0.5,
   },
@@ -309,6 +324,10 @@ export const darkStyles = StyleSheet.create({
   },
   title: {
     color: '#FFFFFF',
+  },
+  headerActionButton: {
+    backgroundColor: '#1C1C1E',
+    borderColor: '#2C2C2E',
   },
   scanButton: {
     backgroundColor: '#FFFFFF',
