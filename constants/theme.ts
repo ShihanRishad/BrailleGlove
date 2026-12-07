@@ -118,27 +118,16 @@ export const styles = StyleSheet.create({
   },
   controlPanel: {
     paddingHorizontal: 24,
+    paddingBottom: 24,
     flex: 1,
   },
-  card: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    padding: 24,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.05,
-    shadowRadius: 20,
-    elevation: 10,
-    borderWidth: 1,
-    borderColor: '#F1F3F5',
-  },
-  cardHeader: {
+  panelHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 20,
   },
-  cardTitle: {
+  panelTitle: {
     fontSize: 18,
     fontWeight: '700',
     color: '#212529',
@@ -211,19 +200,19 @@ export const styles = StyleSheet.create({
     color: '#212529',
   },
   gridTable: {
-    alignSelf: 'center',
-    width: '88%',
+    flex: 1,
+    width: '100%',
     overflow: 'hidden',
     borderTopWidth: 1,
     borderLeftWidth: 1,
     borderColor: '#E9ECEF',
   },
   gridRow: {
+    flex: 1,
     flexDirection: 'row',
   },
   gridCell: {
     flex: 1,
-    aspectRatio: 1.1,
     backgroundColor: '#F8F9FA',
     justifyContent: 'center',
     alignItems: 'center',
@@ -354,11 +343,7 @@ export const darkStyles = StyleSheet.create({
   emptyText: {
     color: '#8E8E93',
   },
-  card: {
-    backgroundColor: '#1C1C1E',
-    borderColor: '#2C2C2E',
-  },
-  cardTitle: {
+  panelTitle: {
     color: '#FFFFFF',
   },
   input: {

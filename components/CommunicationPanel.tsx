@@ -233,15 +233,14 @@ export default function CommunicationPanel({
 
   return (
     <Animated.View entering={FadeIn} style={styles.controlPanel}>
-      <View style={[styles.card, isDark && darkStyles.card, { flex: 1, marginBottom: 24 }]}>
-        <View style={styles.cardHeader}>
-          <Text style={[styles.cardTitle, isDark && darkStyles.cardTitle]}>Communication</Text>
-          <TouchableOpacity onPress={disconnectDevice}>
-            <Text style={styles.disconnectText}>Disconnect</Text>
-          </TouchableOpacity>
-        </View>
+      <View style={styles.panelHeader}>
+        <Text style={[styles.panelTitle, isDark && darkStyles.panelTitle]}>Communication</Text>
+        <TouchableOpacity onPress={disconnectDevice}>
+          <Text style={styles.disconnectText}>Disconnect</Text>
+        </TouchableOpacity>
+      </View>
 
-        <View style={[styles.modeToggleContainer, isDark && darkStyles.modeToggleContainer]}>
+      <View style={[styles.modeToggleContainer, isDark && darkStyles.modeToggleContainer]}>
           <TouchableOpacity
             style={[styles.modeToggleButton, mode === 'text' && styles.modeToggleButtonActive, isDark && mode === 'text' && darkStyles.modeToggleButtonActive]}
             onPress={() => setMode('text')}
@@ -447,7 +446,6 @@ export default function CommunicationPanel({
             </Text>
           </View>
         )}
-      </View>
     </Animated.View>
   );
 }
